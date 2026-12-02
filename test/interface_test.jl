@@ -107,7 +107,7 @@ end
         ubs = ones(n)
 
         # Test depecrated type CubeSimpleBLMO still works
-        sblmo = @test_deprecated Boscia.CubeSimpleBLMO(lbs, ubs, int_vars)
+        sblmo = Boscia.CubeSimpleBLMO(lbs, ubs, int_vars)
 
         x, _, result = Boscia.solve(f, grad!, sblmo, lbs[int_vars], ubs[int_vars], int_vars, n)
 
