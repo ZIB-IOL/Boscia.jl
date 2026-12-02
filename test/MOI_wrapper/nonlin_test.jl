@@ -97,3 +97,55 @@ end
     @test objective_value(model) ≈ objective_value(model2) atol = 1e-8
     @test value.(x) ≈ value.(x2) atol = 1e-8
 end
+
+# f(x) = (x - c)' Q (x - c)，Q = A'A
+# 0 <= x <= 2, x Int, n = 3
+# ∇ f(x) = 2Q(x - c)
+@testset "quadratic vs. nonlinear" begin
+    rng = StableRNG(111)
+    n = 3
+    A = randn(rng, n, n)
+    c = [0.3, 1.6, 0.8]
+
+    # quadratic
+    model = Model(() -> Boscia.Optimizer(SCIP.Optimizer))
+    set_silent(model)
+
+    @variable(model, 0 <= x[1:n] <= 2, Int)
+    @objective(model, Min, (x - c)' * A' * A * (x - c))
+
+    optimize!(model)
+
+    @test termination_status(model) == MOI.OPTIMAL
+    @test objective_function(model) isa QuadExpr
+
+    # nonlinear
+    function f(x)
+        Q = A' * A
+        a = x - c
+        s = a' * Q * a
+        return s
+    end
+
+    function grad!(storage, x)
+        a = x - c
+        Q = A' * A
+        storage .= 2 * Q * a
+        return storage
+    end
+
+    model2 = Model(() -> Boscia.Optimizer(SCIP.Optimizer))
+    set_silent(model2)
+
+    @variable(model2, 0 <= x2[1:n] <= 2, Int)
+    @operator(model2, op_f, n, (x...) -> f(collect(x)), (g, x...) -> grad!(g, collect(x)))
+    @objective(model2, Min, op_f(x2...))
+
+    optimize!(model2)
+
+    @test termination_status(model2) == MOI.OPTIMAL
+    @test objective_function(model2) isa NonlinearExpr
+
+    @test objective_value(model) ≈ objective_value(model2) atol = 1e-8
+    @test value.(x) ≈ value.(x2) atol = 1e-8
+end
