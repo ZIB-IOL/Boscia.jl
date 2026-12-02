@@ -95,8 +95,6 @@ using Distributions
     settings.branch_and_bound[:verbose] = false
     x_ref, _, result = Boscia.solve(f, grad!, blmo, settings=settings)
 
-
-
     # JuMP 
     model = Model(() -> Boscia.Optimizer(SCIP.Optimizer))
     set_silent(model)
@@ -127,6 +125,107 @@ using Distributions
     @test sum(z_val) <= k + 1e-6
     @test sum(z_val) >= 1 - 1e-6
     @test objective_value(model) ≈ f(x_ref) rtol = 1e-2 atol = 1e-6
+end
 
+# Poisson regression over a box
+# min_{w, b} ∑_i exp(w x_i + b) - y_i (w x_i + b) + α norm(w)^2
+# s.t. (w, b) ∈ [0, 1]^(p+1)
+# w_i ∈ Z for i = 1,..,p
 
+@testset "Poisson regression over a box" begin
+    rng = StableRNG(111)
+
+    n = 20
+    p = n
+
+    ws = rand(rng, Float64, p)
+    for _ in 1:20
+        ws[rand(rng, 1:p)] = 0
+    end
+    bs = rand(rng, Float64)
+    Xs = randn(rng, Float64, n, p)
+    ys = map(1:n) do idx
+        a = dot(Xs[idx, :], ws) + bs
+        return rand(rng, Distributions.Poisson(exp(a)))
+    end
+
+    α = 1.3
+    function f(θ)
+        w = @view(θ[1:p])
+        b = θ[end]
+        s = sum(1:n) do i
+            a = dot(w, Xs[:, i]) + b
+            return 1 / n * (exp(a) - ys[i] * a)
+        end
+        return s + α * norm(w)^2
+    end
+    function grad!(storage, θ)
+        w = @view(θ[1:p])
+        b = θ[end]
+        storage[1:p] .= 2α .* w
+        storage[end] = 0
+        for i in 1:n
+            xi = @view(Xs[:, i])
+            a = dot(w, xi) + b
+            storage[1:p] .+= 1 / n * xi * exp(a)
+            storage[1:p] .-= 1 / n * ys[i] * xi
+            storage[end] += 1 / n * (exp(a) - ys[i])
+        end
+        return storage
+    end
+
+    # original Boscia
+    settings = Boscia.create_default_settings()
+    settings.branch_and_bound[:verbose] = false
+    x_ref, _, _ = Boscia.solve(
+        f,
+        grad!,
+        Boscia.ZeroOneHypercubeLMO(),
+        zeros(p),
+        ones(p),
+        collect(1:p),
+        p + 1;
+        settings=settings,
+    )
+
+    # JuMP, ZeroOneHypercube
+    model2 = Model(() -> Boscia.Optimizer(SCIP.Optimizer))
+    set_silent(model2)
+
+    @variable(model2, w2[1:p], Int)
+    @variable(model2, b2)
+
+    @constraint(model2, [w2; b2] in Boscia.ZeroOneHypercube(p + 1))
+
+    @expression(model2, a2[i=1:n], sum(w2[r] * Xs[r, i] for r in 1:p) + b2)
+    @objective(
+        model2,
+        Min,
+        1 / n * sum(exp(a2[i]) - ys[i] * a2[i] for i in 1:n) + α * sum(w2[j]^2 for j in 1:p),
+    )
+
+    optimize!(model2)
+
+    @test termination_status(model2) == MOI.OPTIMAL
+    @test objective_value(model2) ≈ f(x_ref) rtol = 1e-2 atol = 1e-6
+
+    # JuMP, box
+    model3 = Model(() -> Boscia.Optimizer(SCIP.Optimizer))
+    set_silent(model3)
+
+    @variable(model3, 0 <= w3[1:p] <= 1, Int)
+    @variable(model3, 0 <= b3 <= 1)
+
+    @expression(model3, a3[i=1:n], sum(w3[r] * Xs[r, i] for r in 1:p) + b3)
+    @objective(
+        model3,
+        Min,
+        1 / n * sum(exp(a3[i]) - ys[i] * a3[i] for i in 1:n) + α * sum(w3[j]^2 for j in 1:p),
+    )
+
+    optimize!(model3)
+
+    @test termination_status(model3) == MOI.OPTIMAL
+    @test objective_value(model3) ≈ f(x_ref) rtol = 1e-2 atol = 1e-6
+    @test objective_value(model2) ≈ objective_value(model3) rtol = 1e-2 atol = 1e-6
 end
