@@ -1,5 +1,4 @@
 using Statistics
-using Distributions
 using Boscia
 using FrankWolfe
 using Random
@@ -34,7 +33,7 @@ const M_g = 5.0
 const lambda_0_g = 0.0
 const lambda_2_g = 0.0
 const A_g = rand(rng, Float64, n, p)
-β_sol = rand(rng, Distributions.Uniform(-M_g, M_g), p)
+β_sol = rand(rng, p) * 2M_g - M_g
 k_int = convert(Int64, k)
 
 for i in 1:k_int
@@ -71,12 +70,12 @@ push!(groups, ((k_int-1)*group_size+1):p)
     for i in 1:p
         MOI.add_constraint(
             o,
-            MOI.ScalarAffineFunction(MOI.ScalarAffineTerm.([1.0, M_g], [x[i], z[i]]), 0.0),
+            1.0 * x[i] + M_g * z[i],
             MOI.GreaterThan(0.0),
         )
         MOI.add_constraint(
             o,
-            MOI.ScalarAffineFunction(MOI.ScalarAffineTerm.([1.0, -M_g], [x[i], z[i]]), 0.0),
+            1.0 * x[i] - M_g * z[i]
             MOI.LessThan(0.0),
         )
         # Indicator: x[i+p] = 1 => -M_g <= x[i] <= M_g
@@ -98,15 +97,11 @@ push!(groups, ((k_int-1)*group_size+1):p)
         MOI.add_constraint(o, gg, MOI.Indicator{MOI.ACTIVATE_ON_ONE}(MOI.LessThan(M_g)))
     end
     MOI.add_constraint(
-        o,
-        MOI.ScalarAffineFunction(MOI.ScalarAffineTerm.(ones(p), z), 0.0),
-        MOI.LessThan(1.0 * k),
+        o, sum(z, init=0.0), MOI.LessThan(1.0 * k),
     )
     for i in 1:k_int
         MOI.add_constraint(
-            o,
-            MOI.ScalarAffineFunction(MOI.ScalarAffineTerm.(ones(group_size), z[groups[i]]), 0.0),
-            MOI.GreaterThan(1.0),
+            o, sum(z[groups[i]], init=0.0), MOI.GreaterThan(1.0),
         )
     end
     blmo = Boscia.MathOptBLMO(o)
