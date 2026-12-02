@@ -33,7 +33,7 @@ const M_g = 5.0
 const lambda_0_g = 0.0
 const lambda_2_g = 0.0
 const A_g = rand(rng, Float64, n, p)
-β_sol = rand(rng, p) * 2M_g - M_g
+β_sol = rand(rng, p) * 2M_g .- M_g
 k_int = convert(Int64, k)
 
 for i in 1:k_int
