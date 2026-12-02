@@ -27,7 +27,7 @@ using Test
                 end
                 ub[j] = min(ub[j], get(tree.root.global_tightenings.upper_bounds, j, Inf))
             end
-            num_tightenings[] += node.local_tightenings + node.global_tightenings
+            return num_tightenings[] += node.local_tightenings + node.global_tightenings
         end
         settings = Boscia.create_default_settings()
         settings.branch_and_bound[:verbose] = false
