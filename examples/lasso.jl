@@ -75,7 +75,7 @@ push!(groups, ((k_int-1)*group_size+1):p)
         )
         MOI.add_constraint(
             o,
-            1.0 * x[i] - M_g * z[i]
+            1.0 * x[i] - M_g * z[i],
             MOI.LessThan(0.0),
         )
         # Indicator: x[i+p] = 1 => -M_g <= x[i] <= M_g
