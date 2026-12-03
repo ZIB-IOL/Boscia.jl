@@ -76,4 +76,16 @@ diffi = rand(rng, Bool, n) * 0.6 .+ 0.3
 
         @test calls != 0
     end
+
+    @testset "Post propagate bounds" begin
+        calls = 0
+        function post_propagate_bounds(tree, node)
+            return calls += 1
+        end
+        settings = Boscia.create_default_settings()
+        settings.tightening[:post_propagate_bounds] = post_propagate_bounds
+        x_post_propagate, _, result = Boscia.solve(f, grad!, lmo, settings=settings)
+
+        @test calls != 0
+    end
 end

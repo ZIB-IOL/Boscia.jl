@@ -573,6 +573,11 @@ function evaluate_node!(tree::BnBTree, node::FrankWolfeNode)
     # Call heuristic 
     run_heuristics(tree, x, tree.root.options[:heuristics])
 
+    # Updates to `node.local_bounds` are copied onto the child nodes.
+    if tree.root.options[:post_propagate_bounds] !== nothing
+        tree.root.options[:post_propagate_bounds](tree, node)
+    end
+
     # Found an upper bound
     if is_integer_feasible(tree, x)
         node.ub = primal
