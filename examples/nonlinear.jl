@@ -67,14 +67,6 @@ function grad!(storage, x)
     return mul!(storage, A, y, -2, 2)
 end
 
-# benchmarking Oracles
-FrankWolfe.benchmark_oracles(f, grad!, () -> rand(n), lmo; k=100)
-
-#################
-
-
-# are these lmo calls counted as well?
-
 # #####
 # # follow the gradient for a fixed number of steps and collect solutions on the way
 # #####
