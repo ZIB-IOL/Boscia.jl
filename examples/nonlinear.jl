@@ -3,8 +3,6 @@ using LinearAlgebra
 import MathOptInterface
 using Random
 using Boscia
-using Bonobo
-import Bonobo
 using Printf
 using Dates
 using StableRNGs
@@ -68,14 +66,6 @@ function grad!(storage, x)
     # storage = 2Ax - 2Ay
     return mul!(storage, A, y, -2, 2)
 end
-
-# benchmarking Oracles
-FrankWolfe.benchmark_oracles(f, grad!, () -> rand(n), lmo; k=100)
-
-#################
-
-
-# are these lmo calls counted as well?
 
 # #####
 # # follow the gradient for a fixed number of steps and collect solutions on the way

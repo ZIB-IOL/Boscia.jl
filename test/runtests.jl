@@ -5,7 +5,6 @@ using Random
 using StableRNGs
 using SCIP
 using Statistics
-import Bonobo
 import MathOptInterface
 const MOI = MathOptInterface
 import HiGHS
@@ -30,6 +29,7 @@ using Aqua
     include("strong_convexity_and_sharpness.jl")
     include("branching_strategy_test.jl")
     include("traverse_strategy_test.jl")
+    include("dual_tightening_coupled.jl")
 
     # Files to exclude from testing (e.g., utilities that require extra dependencies)
     excluded_files = ["plot_utilities.jl"]
