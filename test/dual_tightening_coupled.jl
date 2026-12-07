@@ -86,5 +86,5 @@ Boscia.FrankWolfe.compute_extreme_point(::SuboptimalMockLMO, d; kwargs...) = [1.
     @test Boscia.default_lmo_objective_tol(FrankWolfe.MathOptLMO(HiGHS.Optimizer())) == 5e-4
     o = HiGHS.Optimizer()
     MOI.set(o, MOI.AbsoluteGapTolerance(), 1.0)
-    @test Boscia.default_lmo_objective_tol(FrankWolfe.MathOptLMO(o)) == 1.0    
+    @test Boscia.default_lmo_objective_tol(FrankWolfe.MathOptLMO(o)) == 1.0
 end
