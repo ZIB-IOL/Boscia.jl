@@ -50,6 +50,10 @@ function solve(
         settings.domain,
     )
     merge!(options, Dict(:heu_ncalls => 0))
+    if options[:lmo_objective_tol] === nothing
+        options[:lmo_objective_tol] = default_lmo_objective_tol(lmo)
+    end
+    @assert options[:lmo_objective_tol] >= 0
     if typeof(options[:variant]) <: DecompositionInvariant
         if !is_decomposition_invariant_oracle(lmo)
             error("DICG/BDICG within Boscia is not implemented for $(typeof(lmo)).")

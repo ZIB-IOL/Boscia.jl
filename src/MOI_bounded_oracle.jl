@@ -47,6 +47,9 @@ function Base.convert(::Type{FrankWolfe.MathOptLMO}, blmo::MathOptBLMO)
 end
 
 
+# MIP solvers typically stop at a nonzero gap, see the `lmo_objective_tol` setting.
+default_lmo_objective_tol(::Union{MathOptBLMO,FrankWolfe.MathOptLMO}) = 5e-4
+
 ################## Necessary to implement ####################
 """
     compute_extreme_point(blmo::MathOptBLMO, d; kwargs...)

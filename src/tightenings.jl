@@ -50,7 +50,13 @@ function dual_tightening(tree, node, x, dual_gap)
                 continue
             end
             # Step 2: exact test with the masked gap (one LMO call over the node feasible set)
-            masked_gap = masked_dual_gap(tree.root.problem.tlmo, grad, x, j)
+            masked_gap = masked_dual_gap(
+                tree.root.problem.tlmo,
+                grad,
+                x,
+                j;
+                lmo_objective_tol=tree.root.options[:lmo_objective_tol],
+            )
             rhs_j = rhs + safety_tolerance * max(masked_gap - dual_gap, 0)
             new_bound = dual_tightened_bound(gj, rhs_j, start, stop, dir; μ=μ, scale=0.99)
             if new_bound === nothing
@@ -156,7 +162,13 @@ function global_tightening(tree, node)
                 tree.root.problem.integer_variables,
             )
             for j in missing_gaps
-                info.masked_gaps[j] = masked_dual_gap(tlmo, info.gradient[], info.point[], j)
+                info.masked_gaps[j] = masked_dual_gap(
+                    tlmo,
+                    info.gradient[],
+                    info.point[],
+                    j;
+                    lmo_objective_tol=tree.root.options[:lmo_objective_tol],
+                )
             end
             # reset LMO to node state
             build_LMO(
@@ -209,21 +221,31 @@ function dual_tightened_bound(gj, rhs, start, stop, dir; μ=0.0, scale=1.0)
 end
 
 """
-    masked_dual_gap(lmo, grad, x, j)
+    masked_dual_gap(lmo, grad, x, j; lmo_objective_tol=0.0)
 
-FW gap of `x` with the gradient entry `j` set to zero:
+Upper bound on the FW gap of `x` with the gradient entry `j` set to zero:
 `g_{-j}(x) = max_{y ∈ X} Σ_{k ≠ j} ∇f(x)_k (x_k - y_k)`, where `X` is the
 feasible region currently encoded in `lmo`.
 This is the gap needed for dual tightening of variable `j` to be valid when
 `X` couples `x_j` with the other variables. It satisfies `g_{-j}(x) ≥ g(x)` when
 `x_j` sits at the bound being tightened and the gradient sign matches.
 """
-function masked_dual_gap(lmo, grad, x, j)
+function masked_dual_gap(lmo, grad, x, j; lmo_objective_tol=0.0)
     d = float.(grad)
     d[j] = 0
     v = compute_extreme_point(lmo, d)
-    return dot(d, x) - dot(d, v)
+    return dot(d, x) - dot(d, v) + lmo_objective_tol
 end
+
+"""
+    default_lmo_objective_tol(lmo)
+
+Default absolute optimality tolerance of the LMO, see the `lmo_objective_tol` setting.
+MathOptInterface-based LMOs typically solve a MIP with a nonzero gap tolerance,
+so they get a looser default.
+"""
+default_lmo_objective_tol(::FrankWolfe.LinearMinimizationOracle) = 1e-5
+default_lmo_objective_tol(lmo::TimeTrackingLMO) = default_lmo_objective_tol(lmo.lmo)
 
 """
 Tighten the lower bound using strong convexity and/or sharpness of the objective.
