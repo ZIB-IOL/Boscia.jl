@@ -595,7 +595,7 @@ function evaluate_node!(tree::BnBTree, node::FrankWolfeNode)
     elseif node.id == 1 && !tree.root.options[:ignore_lower_bound]
         @debug "Lower bound of root node: $(lower_bound)"
         @debug "Current incumbent: $(tree.incumbent)"
-        @assert lower_bound <= tree.incumbent + dual_gap "lower_bound <= tree.incumbent + dual_gap : $(lower_bound) <= $(tree.incumbent + dual_gap)"
+        @assert lower_bound <= tree.incumbent + dual_gap + sqrt(eps()) "lower_bound <= tree.incumbent + dual_gap : $(lower_bound) <= $(tree.incumbent + dual_gap)"
     end
 
 

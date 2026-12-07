@@ -166,6 +166,10 @@ function solve(
             global_tightening_root_info=(
                 lower_bounds=Dict{Int,Tuple{Float64,Float64}}(),
                 upper_bounds=Dict{Int,Tuple{Float64,Float64}}(),
+                point=Ref{Vector{Float64}}(Float64[]),
+                gradient=Ref{Vector{Float64}}(Float64[]),
+                dual_gap=Ref(NaN),
+                masked_gaps=Dict{Int,Float64}(),
             ),
             global_tightenings=IntegerBounds(),
             options=options,
