@@ -1,5 +1,7 @@
 using Boscia
 using Test
+import HiGHS
+using FrankWolfe
 
 # Dual tightening must be sound on coupled feasible sets.
 # Similar example
@@ -55,4 +57,34 @@ end
     end
     # no lower bound: the quadratic term makes the increase unbounded, so a bound is found
     @test Boscia.dual_tightened_bound(-1.0, 5.0, 10, -Inf, -1; μ=2.0) == 9
+end
+
+# An inexact LMO only gives a lower bound on the masked gap, which is corrected by the tolerance `lmo_objective_tol`.
+struct SuboptimalMockLMO <: Boscia.FrankWolfe.LinearMinimizationOracle end
+Boscia.FrankWolfe.compute_extreme_point(::SuboptimalMockLMO, d; kwargs...) = [1.0, 0.0, 0.0, 1.0]
+
+@testset "Dual tightening with an inexact LMO" begin
+    x = [0.5, 0.5, 0.0, 1.0]
+    grad = [4.0, 4.0, 5.0, 1e7]
+    incumbent, fx, dual_gap = 7.0, 3.5, 0.0
+    rhs = incumbent - fx + 2 * dual_gap + sqrt(eps(incumbent))
+    function tightened(tol)
+        masked_gap = Boscia.masked_dual_gap(SuboptimalMockLMO(), grad, x, 3; lmo_objective_tol=tol)
+        rhs_j = rhs + 2 * max(masked_gap - dual_gap, 0)
+        return Boscia.dual_tightened_bound(grad[3], rhs_j, 0, 1, 1; μ=2.0, scale=0.99)
+    end
+    # without tolerance, the reported gap is 0 and x3 ≤ 0 cuts off the unique optimum (0, 0, 1, 1)
+    @test Boscia.masked_dual_gap(SuboptimalMockLMO(), grad, x, 3) == 0
+    @test tightened(0.0) == 0
+    # a tolerance covering the LMO error makes the test sound: no tightening
+    @test Boscia.masked_dual_gap(SuboptimalMockLMO(), grad, x, 3; lmo_objective_tol=4.0) == 4
+    @test tightened(4.0) === nothing
+
+    # defaults
+    @test Boscia.create_default_settings().tightening[:lmo_objective_tol] === nothing
+    @test Boscia.default_lmo_objective_tol(Boscia.ProbabilitySimplexLMO(1)) == 1e-5
+    @test Boscia.default_lmo_objective_tol(FrankWolfe.MathOptLMO(HiGHS.Optimizer())) == 5e-4
+    o = HiGHS.Optimizer()
+    MOI.set(o, MOI.AbsoluteGapTolerance(), 1.0)
+    @test Boscia.default_lmo_objective_tol(FrankWolfe.MathOptLMO(o)) == 1.0
 end
