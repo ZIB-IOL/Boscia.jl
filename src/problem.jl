@@ -10,15 +10,15 @@ s.t.  x ∈ X (given by the LMO)
 """
 mutable struct SimpleOptimizationProblem{F,G,TLMO<:TimeTrackingLMO,IB<:IntegerBounds} <:
                AbstractSimpleOptimizationProblem
-    f::F
-    g::G
+    f::Any
+    g::Any
     nvars::Int
     integer_variables::Vector{Int64}
     tlmo::TLMO
     integer_variable_bounds::IB
     solving_stage::Solve_Stage
-    node_specific_f
-    node_specific_g
+    original_f::F
+    original_g::G
 end
 
 SimpleOptimizationProblem(f, g, n, int_vars, tlmo, int_bounds) =

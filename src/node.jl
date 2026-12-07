@@ -516,13 +516,13 @@ function evaluate_node!(tree::BnBTree, node::FrankWolfeNode)
     # If an objective and gradient builder is specified by the user, use them to build node specific objective function instead of global problem objective and derivative
     # If no such builder is specified, the node specific objective and gradient stays the same as original problem objective and gradient
     if !(tree.root.options[:objective_gradient_builder] === nothing)
-        tree.root.problem.node_specific_f , tree.root.problem.node_specific_g = get_node_objective_gradient(tree, node)
+        tree.root.problem.f, tree.root.problem.g = get_node_objective_gradient(tree, node)
     end
 
     x, primal, dual_gap, fw_status, atoms_set = solve_frank_wolfe(
         tree.root.options[:variant],
-        tree.root.problem.node_specific_f,
-        tree.root.problem.node_specific_g,
+        tree.root.problem.f,
+        tree.root.problem.g,
         tree.root.problem.tlmo,
         node.active_set;
         epsilon=node.fw_dual_gap_limit,
@@ -540,10 +540,6 @@ function evaluate_node!(tree::BnBTree, node::FrankWolfeNode)
         domain_oracle=domain_oracle,
         decomposition_invariant_starting_point=decomposition_invariant_starting_point,
     )
-    
-    if !(tree.root.options[:objective_gradient_builder] === nothing)
-        tree.root.problem.node_specific_f , tree.root.problem.node_specific_g = tree.root.problem.f, tree.root.problem.g
-    end
 
     if tree.root.options[:fw_verbose]
         @show fw_status
@@ -583,6 +579,11 @@ function evaluate_node!(tree::BnBTree, node::FrankWolfeNode)
 
     # Call heuristic 
     run_heuristics(tree, x, tree.root.options[:heuristics])
+
+    if !(tree.root.options[:objective_gradient_builder] === nothing)
+        tree.root.problem.f, tree.root.problem.g =
+            tree.root.problem.original_f, tree.root.problem.original_g
+    end
 
     # Found an upper bound
     if is_integer_feasible(tree, x)
