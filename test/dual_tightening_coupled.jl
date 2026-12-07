@@ -1,6 +1,7 @@
 using Boscia
 using Test
 import HiGHS
+using FrankWolfe
 
 # Dual tightening must be sound on coupled feasible sets.
 # Similar example
@@ -82,5 +83,8 @@ Boscia.FrankWolfe.compute_extreme_point(::SuboptimalMockLMO, d; kwargs...) = [1.
     # defaults
     @test Boscia.create_default_settings().tightening[:lmo_objective_tol] === nothing
     @test Boscia.default_lmo_objective_tol(Boscia.ProbabilitySimplexLMO(1)) == 1e-5
-    @test Boscia.default_lmo_objective_tol(Boscia.FrankWolfe.MathOptLMO(HiGHS.Optimizer())) == 5e-4
+    @test Boscia.default_lmo_objective_tol(FrankWolfe.MathOptLMO(HiGHS.Optimizer())) == 5e-4
+    o = HiGHS.Optimizer()
+    MOI.set(o, MOI.AbsoluteGapTolerance(), 1.0)
+    @test Boscia.default_lmo_objective_tol(FrankWolfe.MathOptLMO(o)) == 1.0    
 end

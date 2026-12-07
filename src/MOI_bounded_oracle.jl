@@ -48,14 +48,16 @@ end
 
 
 # MIP solvers typically stop at a nonzero gap, see the `lmo_objective_tol` setting.
-default_lmo_objective_tol(::Union{MathOptBLMO,FrankWolfe.MathOptLMO}) = 5e-4
+function default_lmo_objective_tol(lmo::Union{MathOptBLMO,FrankWolfe.MathOptLMO})
+    return max(5e-4, MOI.get(lmo.o, MOI.AbsoluteGapTolerance()))
+end
 
 ################## Necessary to implement ####################
-"""
-    compute_extreme_point(blmo::MathOptBLMO, d; kwargs...)
+# """
+#     compute_extreme_point(blmo::MathOptBLMO, d; kwargs...)
 
-Is implemented in the FrankWolfe package in file "moi_oracle.jl".
-"""
+# Is implemented in the FrankWolfe package in file "moi_oracle.jl".
+# """
 #=
 function compute_extreme_point(blmo::MathOptBLMO, d; kwargs...)
     lmo = convert(FrankWolfe.MathOptLMO, blmo)
