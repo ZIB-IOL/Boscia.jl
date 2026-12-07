@@ -49,7 +49,12 @@ end
 
 # MIP solvers typically stop at a nonzero gap, see the `lmo_objective_tol` setting.
 function default_lmo_objective_tol(lmo::Union{MathOptBLMO,FrankWolfe.MathOptLMO})
-    return max(5e-4, MOI.get(lmo.o, MOI.AbsoluteGapTolerance()))
+    res = 5e-4
+    solver_tol = MOI.get(lmo.o, MOI.AbsoluteGapTolerance())
+    if solver_tol !== nothing
+        res = max(res, solver_tol)
+    end
+    return res
 end
 
 ################## Necessary to implement ####################
