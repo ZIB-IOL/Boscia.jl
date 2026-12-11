@@ -1,6 +1,5 @@
 using Boscia
 using Random
-using Distributions
 using LinearAlgebra
 using FrankWolfe
 using Statistics

@@ -5,7 +5,6 @@ using Random
 using SCIP
 import MathOptInterface
 using LinearAlgebra
-using Distributions
 using Printf
 using Dates
 const MOI = MathOptInterface
