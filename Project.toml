@@ -1,6 +1,6 @@
 name = "Boscia"
 uuid = "36b166db-dac5-4d05-b36a-e6c4cef071c9"
-version = "0.2.12"
+version = "0.2.14"
 authors = ["ZIB IOL"]
 
 [deps]
@@ -48,7 +48,7 @@ StableRNGs = "1"
 Statistics = "1.6"
 Suppressor = "0.2"
 Test = "1"
-julia = "1.6"
+julia = "1.10"
 
 [extras]
 Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"

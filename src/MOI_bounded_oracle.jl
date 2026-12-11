@@ -47,12 +47,22 @@ function Base.convert(::Type{FrankWolfe.MathOptLMO}, blmo::MathOptBLMO)
 end
 
 
-################## Necessary to implement ####################
-"""
-    compute_extreme_point(blmo::MathOptBLMO, d; kwargs...)
+# MIP solvers typically stop at a nonzero gap, see the `lmo_objective_tol` setting.
+function default_lmo_objective_tol(lmo::Union{MathOptBLMO,FrankWolfe.MathOptLMO})
+    res = 5e-4
+    solver_tol = MOI.get(lmo.o, MOI.AbsoluteGapTolerance())
+    if solver_tol !== nothing
+        res = max(res, solver_tol)
+    end
+    return res
+end
 
-Is implemented in the FrankWolfe package in file "moi_oracle.jl".
-"""
+################## Necessary to implement ####################
+# """
+#     compute_extreme_point(blmo::MathOptBLMO, d; kwargs...)
+
+# Is implemented in the FrankWolfe package in file "moi_oracle.jl".
+# """
 #=
 function compute_extreme_point(blmo::MathOptBLMO, d; kwargs...)
     lmo = convert(FrankWolfe.MathOptLMO, blmo)
@@ -252,7 +262,7 @@ function is_linear_feasible_subroutine(o::MOI.ModelLike, ::Type{F}, ::Type{S}, v
         # @debug("Constraint: $(F)-$(S) $(func) = $(val) in $(set)")
         dist = MOD.distance_to_set(MOD.DefaultDistance(), val, set)
         solve_tol = get_tol(o)
-        if dist > 100.0 * solve_tol
+        if dist > 100 * solve_tol
             @debug("Constraint: $(F)-$(S) $(func) = $(val) in $(set)")
             @debug("Distance to set: $(dist)")
             return false

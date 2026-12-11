@@ -360,6 +360,7 @@ Available settings:
 - `sharpness_constant` - the constant `M > 0` for `(θ, M)`-sharpness. `f` is `(θ, M)`-sharpness: `f` satisfies `min_{x^* ∈ X^*} || x - x^* || ≤ M (f(x) - f^(x^*))^θ` where `X^*` is the set of minimizer of `f`. Note that tightenings using sharpness are only valid if the problem has a unique minimizer, i.e. `f` is stricly convex! Per default, this is set to `0.0`.
 - `sharpness_exponent` - the exponent `θ ∈ [0, 1/2]` for `(θ, M)`-sharpness. Per default, this is set to `Inf`.
 - `propagate_bounds` optional function that allows the user to propagate and tighten bounds depending on the node. Receives the tree and the node as input.
+- `lmo_objective_tol` absolute tolerance on the optimality of the LMO: the returned vertex `v` is suboptimal by at most `lmo_objective_tol`.
 """
 function settings_tightening(; mode::Mode=Boscia.DEFAULT_MODE)
     dual_tightening = true
@@ -368,6 +369,7 @@ function settings_tightening(; mode::Mode=Boscia.DEFAULT_MODE)
     sharpness_constant = 0.0
     sharpness_exponent = Inf
     propagate_bounds = nothing
+    lmo_objective_tol = nothing
 
     return Dict{Symbol,Union{Bool,Float64,Nothing,Function}}(
         :dual_tightening => dual_tightening,
@@ -376,6 +378,7 @@ function settings_tightening(; mode::Mode=Boscia.DEFAULT_MODE)
         :sharpness_constant => sharpness_constant,
         :sharpness_exponent => sharpness_exponent,
         :propagate_bounds => propagate_bounds,
+        :lmo_objective_tol => lmo_objective_tol,
     )
 end
 

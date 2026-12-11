@@ -50,6 +50,10 @@ function solve(
         settings.domain,
     )
     merge!(options, Dict(:heu_ncalls => 0))
+    if options[:lmo_objective_tol] === nothing
+        options[:lmo_objective_tol] = default_lmo_objective_tol(lmo)
+    end
+    @assert options[:lmo_objective_tol] >= 0
     if typeof(options[:variant]) <: DecompositionInvariant
         if !is_decomposition_invariant_oracle(lmo)
             error("DICG/BDICG within Boscia is not implemented for $(typeof(lmo)).")
@@ -166,6 +170,10 @@ function solve(
             global_tightening_root_info=(
                 lower_bounds=Dict{Int,Tuple{Float64,Float64}}(),
                 upper_bounds=Dict{Int,Tuple{Float64,Float64}}(),
+                point=Ref{Vector{Float64}}(Float64[]),
+                gradient=Ref{Vector{Float64}}(Float64[]),
+                dual_gap=Ref(NaN),
+                masked_gaps=Dict{Int,Float64}(),
             ),
             global_tightenings=IntegerBounds(),
             options=options,
