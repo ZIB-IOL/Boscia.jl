@@ -66,6 +66,7 @@ makedocs(
             #"reference/0_reference.md",
             "reference/1_algorithms.md",
             "reference/2_blmo_build.md",
+            "reference/3_mathoptinterface.md",
             "reference/custom.md",
             "reference/fw_variant.md",
             "reference/utilities.md",
