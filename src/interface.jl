@@ -50,6 +50,10 @@ function solve(
         settings.domain,
     )
     merge!(options, Dict(:heu_ncalls => 0))
+    if options[:lmo_objective_tol] === nothing
+        options[:lmo_objective_tol] = default_lmo_objective_tol(lmo)
+    end
+    @assert options[:lmo_objective_tol] >= 0
     if typeof(options[:variant]) <: DecompositionInvariant
         if !is_decomposition_invariant_oracle(lmo)
             error("DICG/BDICG within Boscia is not implemented for $(typeof(lmo)).")
@@ -153,7 +157,7 @@ function solve(
 
     Node = typeof(nodeEx)
     Value = typeof(options[:active_set].atoms[1])
-    tree = Bonobo.initialize(;
+    tree = initialize(;
         traverse_strategy=options[:traverse_strategy],
         Node=Node,
         Value=Value,
@@ -166,6 +170,10 @@ function solve(
             global_tightening_root_info=(
                 lower_bounds=Dict{Int,Tuple{Float64,Float64}}(),
                 upper_bounds=Dict{Int,Tuple{Float64,Float64}}(),
+                point=Ref{Vector{Float64}}(Float64[]),
+                gradient=Ref{Vector{Float64}}(Float64[]),
+                dual_gap=Ref(NaN),
+                masked_gaps=Dict{Int,Float64}(),
             ),
             global_tightenings=IntegerBounds(),
             options=options,
@@ -175,7 +183,7 @@ function solve(
         dual_gap_limit=options[:rel_dual_gap],
         abs_gap_limit=options[:dual_gap],
     )
-    Bonobo.set_root!(
+    set_root!(
         tree,
         (
             active_set=options[:active_set],
@@ -266,9 +274,9 @@ function solve(
     )
 
     tree.root.options[:callback] = fw_callback
-    tree.root.current_node_id[] = Bonobo.get_next_node(tree, tree.options.traverse_strategy).id
+    tree.root.current_node_id[] = get_next_node(tree, tree.options.traverse_strategy).id
 
-    Bonobo.optimize!(tree; callback=bnb_callback)
+    optimize!(tree; callback=bnb_callback)
 
     x = postsolve(tree, tree.root.result, time_ref, options[:verbose], options[:max_iteration_post])
 
@@ -306,7 +314,7 @@ Is called if `use_post_solve` is enabled in the `solve` function.
 Prints solution statistics if verbose is set to `true`.        
 """
 function postsolve(tree, result, time_ref, verbose, max_iteration_post)
-    x = Bonobo.get_solution(tree)
+    x = get_solution(tree)
     primal = x !== nothing ? tree.incumbent_solution.objective : Inf
 
     status_string = "FIX ME" # should report "feasible", "optimal", "infeasible", "gap tolerance met"
