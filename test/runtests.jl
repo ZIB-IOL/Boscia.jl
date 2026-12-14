@@ -13,6 +13,7 @@ using Aqua
 
 @testset verbose = true failfast = true "Boscia Test Suite" begin
 
+    include("deprecated_types.jl")
     include("interface_test.jl")
     include("callback_tests.jl")
     include("LMO_test.jl")

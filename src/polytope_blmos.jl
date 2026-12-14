@@ -1,13 +1,23 @@
 #### CubeLMO ####
 """
-    CubeSimpleLMO{T}(lower_bounds, upper_bounds, int_vars)
+    CubeLMO(lower_bounds, upper_bounds, int_vars)
 
-Hypercube with lower and upper bounds implementing the `SimpleBoundableLMO` interface.
+Legacy hypercube oracle. Use `BoxLMO(lower_bounds, upper_bounds)` with the
+integer indices supplied to `ManagedBoundedLMO`.
 """
 struct CubeLMO <: FrankWolfe.LinearMinimizationOracle
     lower_bounds::Vector{Float64}
     upper_bounds::Vector{Float64}
     int_vars::Vector{Int}
+
+    function CubeLMO(lower_bounds, upper_bounds, int_vars)
+        Base.depwarn(
+            "`CubeLMO(lower_bounds, upper_bounds, int_vars)` is deprecated; use " *
+            "`BoxLMO(lower_bounds, upper_bounds)` and pass the integer indices to `ManagedBoundedLMO`.",
+            :CubeLMO,
+        )
+        return new(lower_bounds, upper_bounds, int_vars)
+    end
 end
 
 const CubeSimpleBLMO = CubeLMO
