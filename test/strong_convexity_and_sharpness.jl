@@ -44,7 +44,7 @@ rng = StableRNG(seed)
         end
 
         int_vars = collect(1:n)
-        sblmo = Boscia.UnitSimplexSimpleBLMO(N)
+        sblmo = Boscia.UnitSimplexLMO(N)
         line_search = FrankWolfe.Adaptive()
 
         @suppress begin
@@ -108,7 +108,7 @@ rng = StableRNG(seed)
 
         val, sol = Boscia.min_via_enum_prob_simplex(f, n, N)
 
-        blmo = Boscia.ProbabilitySimplexSimpleBLMO(N)
+        blmo = Boscia.ProbabilitySimplexLMO(N)
         μ = minimum(eigvals(Q))
 
         settings = Boscia.create_default_settings()
@@ -150,7 +150,7 @@ end
         end
 
         int_vars = collect(1:n)
-        sblmo = Boscia.UnitSimplexSimpleBLMO(N)
+        sblmo = Boscia.UnitSimplexLMO(N)
         line_search = FrankWolfe.Adaptive()
 
         @suppress begin
@@ -216,7 +216,7 @@ end
         end
         val, sol = Boscia.min_via_enum_prob_simplex(f, n, N)
 
-        blmo = Boscia.ProbabilitySimplexSimpleBLMO(N)
+        blmo = Boscia.ProbabilitySimplexLMO(N)
         μ = minimum(eigvals(Q))
         θ = 1 / 2
         M = sqrt(2 / μ)
