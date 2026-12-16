@@ -1,7 +1,15 @@
 """
     validate_custom_set(model, constraint_types)
 
-Check the rules for models with a `CustomSet` constraint.
+Check the rules for models with a `CustomSet` constraint, and throw an error
+if one is broken:
+
+- there is at most one custom set constraint;
+- it contains every variable of the model exactly once;
+- the only other constraints are `VariableIndex`-in-`Integer` and
+  `VariableIndex`-in-`ZeroOne`.
+
+Return without checking if the model has no custom set.
 """
 function validate_custom_set(model, constraint_types)
     cs = custom_set_constraints(model)
