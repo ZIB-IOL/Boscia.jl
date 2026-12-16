@@ -1,3 +1,12 @@
+"""
+    Optimizer(optimizer_factory)
+
+Create a Boscia optimizer whose linear minimization oracle solves the linear
+subproblems with the MIP solver `optimizer_factory`, such as `SCIP.Optimizer`.
+If the model has a custom set, the oracle of that set is used instead.
+
+    model = Model(() -> Boscia.Optimizer(SCIP.Optimizer))
+"""
 mutable struct Optimizer{B<:AbstractLMOBackend} <: MOI.AbstractOptimizer
     model::MOI.Utilities.UniversalFallback{MOI.Utilities.Model{Float64}}
     backend::B
