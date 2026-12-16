@@ -57,8 +57,6 @@ function MOI.supports(::Optimizer, ::MOI.ObjectiveFunction{MOI.ScalarQuadraticFu
     return true
 end
 
-
-
 # ---------------------------------------------------------------------------
 # ScalarNonlinearFunction
 # ---------------------------------------------------------------------------
@@ -93,6 +91,15 @@ end
 # ---------------------------------------------------------------------------
 # UserDefinedFunction
 # ---------------------------------------------------------------------------
+
+"""
+    MOI.set(optimizer::Optimizer, attr::MOI.UserDefinedFunction, args)
+
+Store the user-defined operator `attr.name` with `attr.arity` arguments,
+for example from `JuMP.@operator`. `args` must contain at least the function
+and its gradient, `(f, ∇f)`. The operator is registered in
+`build_objective_oracles`.
+"""
 function MOI.set(optimizer::Optimizer, attr::MOI.UserDefinedFunction, args)
     if length(args) < 2
         error("There is no gradient of $(attr.name)!")
@@ -105,8 +112,6 @@ end
 function MOI.supports(::Optimizer, ::MOI.UserDefinedFunction)
     return true
 end
-
-
 
 # ---------------------------------------------------------------------------
 # ObjectiveSense
