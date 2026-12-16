@@ -9,6 +9,9 @@
 #   VectorOfVariables    in CustomSet: ZeroOneHypercube, ProbabilitySimplex,
 #                           UnitSimplex, HyperSimplex, UnitHyperSimplex,
 #                           ReverseKnapsack
+#
+# All constraints except custom sets require the inner MIP solver to support
+# them. Custom sets are restricted as described in `validate_custom_set`.
 
 # ---------------------------------------------------------------------------
 # VariableIndex constraints: variable bounds and integrality
@@ -32,7 +35,6 @@ function MOI.get(
         MOI.NumberOfConstraints{MOI.VariableIndex,MOI.GreaterThan{Float64}}(),
     )
 end
-
 
 # x <= upper
 function MOI.add_constraint(
@@ -144,7 +146,6 @@ function MOI.supports_constraint(
 
 end
 
-
 # ---------------------------------------------------------------------------
 # ScalarAffineFunction constraints: linear constraints a'x + b in S
 # ---------------------------------------------------------------------------
@@ -253,7 +254,6 @@ function MOI.supports_constraint(
     return supports_constraint(optimizer.backend, func, set)
 end
 
-
 # ---------------------------------------------------------------------------
 # Custom Sets
 # ---------------------------------------------------------------------------
@@ -286,9 +286,6 @@ function MOI.supports_constraint(::Optimizer, ::Type{MOI.VectorOfVariables}, ::T
     return true
 end
 
-
-
-
 # ---------------------------------------------------------------------------
 # Feasible region
 # ---------------------------------------------------------------------------
@@ -296,8 +293,8 @@ end
 """
     build_feasible_region(src::Optimizer)
 
-Return a view of the cached model `src.model` that contains everything except
-the objective: variables, variable bounds, integrality and linear constraints.
+Return a view of the cached model `src.model` without the objective sense and
+objective function.
 """
 function build_feasible_region(src::Optimizer)
     filtered_src = MOI.Utilities.ModelFilter(src.model) do item
