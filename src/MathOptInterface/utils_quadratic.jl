@@ -8,11 +8,13 @@ objective stored in `optimizer`.
   with `f` and `grad!` computed directly from `Q`, `q` and `c`.
 - `ScalarNonlinearFunction`: `f` and `grad!` are computed by MOI's automatic
   differentiation (`MOI.Nonlinear.Evaluator` with `SparseReverseMode`).
+  User-defined operators from `@operator` are registered first, and their
+  gradients are taken from the user.
 
-For quadratic objectives, convexity is checked: an error is thrown if
-`sign * Q` has a negative eigenvalue, where `sign` is `-1` for
-`MOI.MAX_SENSE` and `1` otherwise. For nonlinear objectives convexity
-cannot be checked in general.
+For quadratic objectives, convexity is checked: an error is thrown if 
+`sign * Q` has an eigenvalue below `-1e-8`., where `sign` is `-1` for
+`MOI.MAX_SENSE` and `1` otherwise. 
+Convexity of nonlinear objectives is not checked; the user must ensure it.
 """
 function build_objective_oracles(optimizer::Optimizer)
     typ = MOI.get(optimizer, MOI.ObjectiveFunctionType())
