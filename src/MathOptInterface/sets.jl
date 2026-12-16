@@ -1,3 +1,9 @@
+# Custom sets of Boscia.Optimizer.
+#
+# A custom set is added as a VectorOfVariables-in-set constraint. Its LMO is
+# built directly from the set, without the inner MIP solver. Restrictions are 
+# checked in `validate_custom_set`.
+
 """
     ZeroOneHypercube(dimension::Int)
 
@@ -31,9 +37,9 @@ struct UnitSimplex <: MOI.AbstractVectorSet
 end
 
 """
-    HyperSimplex(dimension::Int, K::Int, radius::Float64)
+    HyperSimplex(dimension::Int, K::Int, radius::Real)
 
-The set ``\\{x \\in \\mathbb{R}^n : 0 \\le x_i \\le \\tau \\text{ for all } i, \\sum_i x_i = K\\}``,
+The set ``\\{x \\in \\mathbb{R}^n : 0 \\le x_i \\le \\tau \\text{ for all } i, \\sum_i x_i = K \\tau \\}``,
 where `n = dimension` and `τ = radius`.
 """
 struct HyperSimplex <: MOI.AbstractVectorSet
@@ -43,9 +49,9 @@ struct HyperSimplex <: MOI.AbstractVectorSet
 end
 
 """
-    UnitHyperSimplex(dimension::Int, K::Int, radius::Float64)
+    UnitHyperSimplex(dimension::Int, K::Int, radius::Real)
 
-The set ``\\{x \\in \\mathbb{R}^n : 0 \\le x_i \\le \\tau \\text{ for all } i, \\sum_i x_i \\le K\\}``,
+The set ``\\{x \\in \\mathbb{R}^n : 0 \\le x_i \\le \\tau \\text{ for all } i, \\sum_i x_i \\le K \\tau \\}``,
 where `n = dimension` and `τ = radius`.
 """
 struct UnitHyperSimplex <: MOI.AbstractVectorSet
