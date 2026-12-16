@@ -31,7 +31,7 @@ diffi = x_sol + 0.3 * dir
         @. storage = x - diffi
     end
 
-    sblmo = Boscia.ProbabilitySimplexSimpleBLMO(N)
+    sblmo = Boscia.ProbabilitySimplexLMO(N)
 
     settings = Boscia.create_default_settings()
     settings.heuristic[:hyperplane_aware_rounding_prob] = 0.8
@@ -63,7 +63,7 @@ diffi = x_sol + 0.3 * rand(rng, [-1, 1], n)
     end
 
     N = sum(x_sol) + floor(n / 2)
-    sblmo = Boscia.UnitSimplexSimpleBLMO(N)
+    sblmo = Boscia.UnitSimplexLMO(N)
 
     settings = Boscia.create_default_settings()
     settings.heuristic[:hyperplane_aware_rounding_prob] = 0.8
@@ -91,7 +91,7 @@ end
     end
 
     N = sum(x_sol) + floor(n / 2)
-    sblmo = Boscia.UnitSimplexSimpleBLMO(N)
+    sblmo = Boscia.UnitSimplexLMO(N)
     depth = 5
 
     settings = Boscia.create_default_settings()
@@ -129,12 +129,12 @@ end
     end
 
     N = sum(x_sol) + floor(n / 2)
-    sblmo = Boscia.UnitSimplexSimpleBLMO(N)
+    sblmo = Boscia.UnitSimplexLMO(N)
 
     x_always, _, result_always =
         Boscia.solve(f, grad!, sblmo, fill(0.0, n), fill(1.0 * N, n), collect(1:n), n)
 
-    sblmo = Boscia.UnitSimplexSimpleBLMO(N)
+    sblmo = Boscia.UnitSimplexLMO(N)
     settings = Boscia.create_default_settings()
     settings.heuristic[:rounding_prob] = 0.5
     x, _, result = Boscia.solve(
@@ -202,7 +202,7 @@ diffi = x_sol + 0.3 * dir
     cont_vars = setdiff(collect(1:n), int_vars)
     x_sol[cont_vars] = diffi[cont_vars]
 
-    sblmo = Boscia.ProbabilitySimplexSimpleBLMO(N)
+    sblmo = Boscia.ProbabilitySimplexLMO(N)
 
     settings = Boscia.create_default_settings()
     settings.heuristic[:probability_rounding_prob] = 0.6

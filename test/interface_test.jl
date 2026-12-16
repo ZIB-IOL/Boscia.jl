@@ -106,8 +106,7 @@ end
         lbs = zeros(n)
         ubs = ones(n)
 
-        # Test depecrated type CubeSimpleBLMO still works
-        sblmo = Boscia.CubeSimpleBLMO(lbs, ubs, int_vars)
+        sblmo = Boscia.BoxLMO(lbs, ubs)
 
         x, _, result = Boscia.solve(f, grad!, sblmo, lbs[int_vars], ubs[int_vars], int_vars, n)
 
@@ -983,7 +982,7 @@ end
     println("Status = ", result[:status])
 end
 
-@testset "Float N test with UnitSimplexSimpleBLMO" begin
+@testset "Float N test with UnitSimplexLMO" begin
     n = 10
     N = 22.4   #Float N
     d = randn(n)
@@ -994,7 +993,7 @@ end
 
     int_vars = collect(1:nint)
 
-    blmo = Boscia.UnitSimplexSimpleBLMO(N)
+    blmo = Boscia.UnitSimplexLMO(N)
 
     x_feas = [1.0, 2.0, 0.0, 2.0, 0.0, 0.0, 4.2, 1.5, 4.1, 0.6] #smaller than N
 

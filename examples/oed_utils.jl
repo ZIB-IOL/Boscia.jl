@@ -27,7 +27,7 @@ end
 Build Probability Simplex BLMO for Boscia
 """
 function build_blmo(m, N, ub)
-    simplex_lmo = Boscia.ProbabilitySimplexSimpleBLMO(N)
+    simplex_lmo = Boscia.ProbabilitySimplexLMO(N)
     blmo = Boscia.ManagedBoundedLMO(simplex_lmo, fill(0.0, m), ub, collect(1:m), m)
     return blmo
 end

@@ -104,7 +104,7 @@ end
     ubs = ones(n)
     int_vars = collect(1:n)
 
-    sblmo = Boscia.CubeLMO(lbs, ubs, int_vars)
+    sblmo = Boscia.BoxLMO(lbs, ubs)
 
     x, _, result = Boscia.solve(f, grad!, sblmo, lbs[int_vars], ubs[int_vars], int_vars, n)
 
@@ -250,7 +250,7 @@ diffi = x_sol + 0.3 * dir
         @. storage = x - diffi
     end
 
-    sblmo = Boscia.ProbabilitySimplexSimpleBLMO(N)
+    sblmo = Boscia.ProbabilitySimplexLMO(N)
 
     x, _, result = Boscia.solve(f, grad!, sblmo, fill(0.0, n), fill(1.0 * N, n), collect(1:n), n)
 
@@ -287,7 +287,7 @@ diffi = x_sol + 0.3 * rand(rng, [-1, 1], n)
     end
 
     N = sum(x_sol) + floor(n / 2)
-    sblmo = Boscia.UnitSimplexSimpleBLMO(N)
+    sblmo = Boscia.UnitSimplexLMO(N)
 
     x, _, result = Boscia.solve(f, grad!, sblmo, fill(0.0, n), fill(N, n), collect(1:n), n)
 
