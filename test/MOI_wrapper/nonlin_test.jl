@@ -149,3 +149,25 @@ end
     @test objective_value(model) ≈ objective_value(model2) atol = 1e-8
     @test value.(x) ≈ value.(x2) atol = 1e-8
 end
+
+@testset "Max objective function" begin
+    d = [0.3, 0.9, 0.3]
+    f(x...) = sum((x[i] - d[i])^2 for i in 1:3)
+    function ∇f(g::AbstractVector{T}, x::T...) where {T}
+        for i in 1:3
+            g[i] = 2 * (x[i] - d[i])
+        end
+        return
+    end
+
+    model = Model(() -> Boscia.Optimizer(SCIP.Optimizer))
+    set_silent(model)
+    @variable(model, 0 <= x[1:3] <= 1, Int)
+    @operator(model, op_f, 3, f, ∇f)
+    @objective(model, Max, -op_f(x...))
+    optimize!(model)
+
+    @test termination_status(model) == MOI.OPTIMAL
+    @test value.(x) ≈ round.(d) atol = 1e-8
+    @test objective_value(model) ≈ -f(round.(d)...) atol = 1e-8
+end
