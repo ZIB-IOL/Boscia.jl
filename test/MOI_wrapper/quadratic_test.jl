@@ -26,7 +26,7 @@ rng = StableRNG(seed)
     @test objective_value(model) ≈ 0.5 * sum((round.(diffi) .- diffi) .^ 2) atol = 1e-6
 end
 
-@testset "Non-Convex Quadratic Test" begin
+@testset "Non-Convex Quadratic Min Test" begin
     n = 20
 
     opt = Boscia.Optimizer(SCIP.Optimizer)
@@ -35,6 +35,20 @@ end
 
     @variable(model, x[1:n], Bin)
     @objective(model, Min, - sum((x[i])^2 for i in 1:n))
+
+    @test_throws "not convex" optimize!(model)
+end
+
+@testset "Non-Concave Quadratic Max Test" begin
+    n = 20
+    diffi = rand(rng, Bool, n) * 0.6 .+ 0.3
+
+    opt = Boscia.Optimizer(SCIP.Optimizer)
+    model = Model(() -> opt)
+    set_silent(model)
+
+    @variable(model, x[1:n], Bin)
+    @objective(model, Max, 0.5 * sum((x[i] - diffi[i])^2 for i in 1:n))
 
     @test_throws "not convex" optimize!(model)
 end
