@@ -1,6 +1,5 @@
 using Statistics
 using Random
-using Distributions
 using LinearAlgebra
 import HiGHS
 import SCIP

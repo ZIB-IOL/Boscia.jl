@@ -3,7 +3,6 @@ using FrankWolfe
 using Test
 using Random
 using LinearAlgebra
-using Distributions
 import MathOptInterface
 const MOI = MathOptInterface
 import HiGHS

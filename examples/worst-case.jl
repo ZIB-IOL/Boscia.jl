@@ -2,9 +2,7 @@ using Boscia
 using FrankWolfe
 using Test
 using Random
-# using SCIP
 using LinearAlgebra
-using Distributions
 import MathOptInterface
 const MOI = MathOptInterface
 using StableRNGs

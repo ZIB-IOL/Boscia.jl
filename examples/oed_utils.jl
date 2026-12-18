@@ -1,3 +1,5 @@
+using Distributions
+
 """
     build_data
 
@@ -11,7 +13,7 @@ function build_data(rng, m, n)
     B = rand(rng, m, n)
     B = B' * B
     @assert isposdef(B)
-    D = MvNormal(randn(rng, n), B)
+    D = Distributions.MvNormal(randn(rng, n), B)
 
     A = rand(D, m)'
     @assert rank(A) == n
