@@ -46,6 +46,21 @@ using Aqua
         end
     end
 
+    # MathOptInterface wrapper
+    @testset "MathOptInterface" begin
+        moi_test_files = [
+            "infeasible_jump_test.jl",
+            "quadratic_test.jl",
+            "nonlin_test.jl",
+            "custom_sets_test.jl",
+        ]
+        for filename in moi_test_files
+            m = Module()
+            Core.eval(m, :(include(x) = Base.include(@__MODULE__, x)))
+            Base.include(m, joinpath(@__DIR__, "MOI_wrapper", filename))
+        end
+    end
+
     # Quality control of the code
     include("aqua.jl")
 end
