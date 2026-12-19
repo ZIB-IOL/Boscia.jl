@@ -80,3 +80,40 @@ end
 
     @test_throws "Unsupported objective sense" optimize!(model)
 end
+
+@testset "Indicator" begin
+    n = 3
+
+    opt = Boscia.Optimizer(SCIP.Optimizer)
+    model = Model(() -> opt)
+    set_silent(model)
+
+    @variable(model, 0 <= x[1:n] <= 2, Int)
+    @variable(model, z, Bin)
+
+    @constraint(model, z == 1)
+    @constraint(model, z --> {x[1] <= 0})
+
+    @objective(model, Min, sum((x[i] - 2) ^ 2 for i in 1:n))
+
+    optimize!(model)
+
+    @test termination_status(model) == MOI.OPTIMAL
+    @test value.(x) ≈ [0.0, 2.0, 2.0]
+    @test objective_value(model) ≈ 4.0
+
+    empty!(model)
+    @variable(model, 0 <= x[1:n] <= 2, Int)
+    @variable(model, z, Bin)
+
+    @constraint(model, z == 0)
+    @constraint(model, z --> {x[1] <= 0})
+
+    @objective(model, Min, sum((x[i] - 2) ^ 2 for i in 1:n))
+
+    optimize!(model)
+
+    @test termination_status(model) == MOI.OPTIMAL
+    @test value.(x) ≈ [2.0, 2.0, 2.0]
+    @test objective_value(model) ≈ 0.0
+end
