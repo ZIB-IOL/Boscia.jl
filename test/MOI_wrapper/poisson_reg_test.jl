@@ -103,8 +103,8 @@ using Distributions
     @variable(model, z[1:p], Bin)
     @variable(model, b)
 
-    @constraint(model, [i=1:p], -Ns * z[i] <= w[i])
-    @constraint(model, [i=1:p], w[i] <= Ns * z[i])
+    @constraint(model, [i = 1:p], -Ns * z[i] <= w[i])
+    @constraint(model, [i = 1:p], w[i] <= Ns * z[i])
     @constraint(model, 1 <= sum(z))
     @constraint(model, sum(z) <= k)
     @constraint(model, -Ns <= b)
