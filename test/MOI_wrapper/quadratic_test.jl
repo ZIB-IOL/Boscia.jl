@@ -34,7 +34,7 @@ end
     set_silent(model)
 
     @variable(model, x[1:n], Bin)
-    @objective(model, Min, - sum((x[i])^2 for i in 1:n))
+    @objective(model, Min, -sum((x[i])^2 for i in 1:n))
 
     @test_throws "not convex" optimize!(model)
 end
@@ -94,7 +94,7 @@ end
     @constraint(model, z == 1)
     @constraint(model, z --> {x[1] <= 0})
 
-    @objective(model, Min, sum((x[i] - 2) ^ 2 for i in 1:n))
+    @objective(model, Min, sum((x[i] - 2)^2 for i in 1:n))
 
     optimize!(model)
 
@@ -109,7 +109,7 @@ end
     @constraint(model, z == 0)
     @constraint(model, z --> {x[1] <= 0})
 
-    @objective(model, Min, sum((x[i] - 2) ^ 2 for i in 1:n))
+    @objective(model, Min, sum((x[i] - 2)^2 for i in 1:n))
 
     optimize!(model)
 
