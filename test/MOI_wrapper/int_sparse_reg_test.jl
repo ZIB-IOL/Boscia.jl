@@ -54,7 +54,7 @@ using StableRNGs
     @variable(model, 0 <= x[1:n] <= l, Int)
     @variable(model, z[i=1:n], Bin)
 
-    @constraint(model, [i=1:n], x[i] <= l * z[i])
+    @constraint(model, [i = 1:n], x[i] <= l * z[i])
     @constraint(model, sum(z) <= k)
 
     @objective(model, Min, 0.5 * sum((y_d[j] - sum(D[j, i] * x[i] for i in 1:n))^2 for j in 1:m))
