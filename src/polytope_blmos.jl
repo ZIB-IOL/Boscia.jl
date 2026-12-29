@@ -990,15 +990,15 @@ function bounded_compute_extreme_point(
     @assert isinteger(lmo.radius)
     v = spzeros(length(direction))
     if maximum(lb) > 0
-        @assert sum(lb) <= lmo.K
+        @assert sum(lb) <= lmo.K * lmo.radius
         for (idx, i) in enumerate(int_vars)
             v[i] = lb[idx]
         end
-        if sum(lb) >= K
+        if sum(lb) >= K * lmo.radius
             return v
         end
     end
-    K_remain = Int(K - sum(lb))
+    K_remain = Int(K * lmo.radius - sum(lb))
     K_indices = sortperm(direction)
     for i in K_indices
         if K_remain == 0
@@ -1019,7 +1019,7 @@ function bounded_compute_extreme_point(
 end
 
 function is_simple_linear_feasible(lmo::FrankWolfe.UnitHyperSimplexLMO, v)
-    if sum(v) > lmo.K + 100eps()
+    if sum(v) > lmo.K * lmo.radius + 100eps()
         return false
     end
     for i in eachindex(v)
@@ -1031,7 +1031,7 @@ function is_simple_linear_feasible(lmo::FrankWolfe.UnitHyperSimplexLMO, v)
 end
 
 function is_simple_linear_feasible(lmo::FrankWolfe.HyperSimplexLMO, v)
-    if sum(v) ≉ lmo.K
+    if sum(v) ≉ lmo.K * lmo.radius
         return false
     end
     for i in eachindex(v)
