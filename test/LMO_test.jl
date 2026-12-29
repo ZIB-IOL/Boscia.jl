@@ -138,10 +138,10 @@ end
                 lbs = zeros(n ÷ 2)
                 ubs = ones(n ÷ 2)
                 v0 = Boscia.bounded_compute_extreme_point(lmo, direction, lbs, ubs, int_vars)
-                @test sum(v0) <= K
+                @test sum(v0) <= K * radius
                 @test Boscia.is_simple_linear_feasible(lmo, v0)
                 if lmo isa FrankWolfe.HyperSimplexLMO
-                    @test sum(v0) == K
+                    @test sum(v0) == K * radius
                 end
                 @test maximum(v0) <= radius
                 for (i, idx) in enumerate(int_vars)
@@ -169,13 +169,13 @@ end
                 lbs[i] = 1
                 v3 = Boscia.bounded_compute_extreme_point(lmo, direction, lbs, ubs, int_vars)
                 @test v3[idxmax] == 1
-                @test sum(v3) <= K
+                @test sum(v3) <= K * radius
                 if lmo isa FrankWolfe.HyperSimplexLMO
-                    @test sum(v3) == max(K, sum(lbs))
+                    @test sum(v3) == max(K * radius, sum(lbs))
                 end
                 @test Boscia.is_simple_linear_feasible(lmo, v3)
                 v_wrong = 1.0 * v3
-                v_wrong[1] = K + 1
+                v_wrong[1] = radius + 1
                 @test !Boscia.is_simple_linear_feasible(lmo, v_wrong)
                 if lmo isa FrankWolfe.UnitHyperSimplexLMO
                     direction = rand(n)
@@ -237,7 +237,7 @@ end
 end
 
 n = 20
-x_sol = rand(rng, 1:floor(Int, n / 4), n)
+x_sol = rand(rng, 1:floor(Int, n/4), n)
 N = sum(x_sol)
 dir = vcat(fill(1, floor(Int, n / 2)), fill(-1, floor(Int, n / 2)), fill(0, mod(n, 2)))
 diffi = x_sol + 0.3 * dir
@@ -275,7 +275,7 @@ diffi = x_sol + 0.3 * dir
 end
 
 n = 20
-x_sol = rand(rng, 1:floor(Int, n / 4), n)
+x_sol = rand(rng, 1:floor(Int, n/4), n)
 diffi = x_sol + 0.3 * rand(rng, [-1, 1], n)
 
 @testset "Unit Simplex LMO" begin
@@ -296,7 +296,7 @@ diffi = x_sol + 0.3 * rand(rng, [-1, 1], n)
 end
 
 n = 20
-x_sol = rand(1:floor(Int, n / 4), n)
+x_sol = rand(1:floor(Int, n/4), n)
 diffi = x_sol + 0.3 * rand([-1, 1], n)
 
 @testset "Reverse Knapsack LMO" begin
